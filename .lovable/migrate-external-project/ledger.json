@@ -1,0 +1,65 @@
+[
+ {
+  "capability": "code",
+  "source": "Bolt Vite SPA (src/App.tsx)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "schema",
+  "source": "products, store_orders, store_quotes, store_settings, site_content",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "records",
+  "source": "products (50 rows, read from old public catalog API)",
+  "outcome": "migrate",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "records_orders",
+  "source": "store_orders/quotes/settings/site_content not present in old database",
+  "outcome": "none",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "auth",
+  "source": "hardcoded admin email/password in browser",
+  "outcome": "replace with Lovable Auth + admin role",
+  "status": "pending",
+  "next_action": "Director signs in at /admin with director@scottfurniture.co.ke to receive admin access; signed-in dashboard not yet exercised"
+ },
+ {
+  "capability": "file_bytes",
+  "source": "base64 images inside products rows",
+  "outcome": "move to Cloud storage",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "public_endpoints",
+  "source": "Netlify edge: /sitemap.xml, product OG tags",
+  "outcome": "server route + route head()",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "external_providers",
+  "source": "WhatsApp/M-PESA links only",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "cutover",
+  "source": "scottsfurniture.co.ke on Netlify",
+  "outcome": "user moves domain when ready",
+  "status": "pending",
+  "next_action": "Publish, then connect domain"
+ }
+]

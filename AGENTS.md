@@ -45,3 +45,11 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+
+- Product photos live in the private `product-images` bucket (public buckets are blocked); rows store bucket paths and `/api/public/images/$` serves them. Use `imageUrl`/`imagePath` in `src/lib/store.ts`.
+- Store rules (price labels, stock labels, hero selection, WhatsApp messages) live in `src/lib/store.ts` with tests in `src/test/store.test.ts`.
+- Admin access is the `admin` row in `user_roles`, granted from `invitations` by the sign-in hook in `src/integrations/auth/auth.server.ts`; RLS enforces it on every write.
+- The catalog loads through route loaders + React Query (SSR), replacing the old localStorage product cache.
+- Brand colours are tokens in `src/styles.css` (espresso, walnut, cream, gold, sand, clay, bronze, latte); no hard-coded hex in components.
