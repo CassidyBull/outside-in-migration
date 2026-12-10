@@ -100,7 +100,7 @@ export function orderWhatsAppMessage(
 }
 
 export const HERO_PRODUCT_LIMIT = 10;
-export const HERO_LOGO_INTERVAL = 5;
+export const HERO_LOGO_INTERVAL = 4;
 
 /** Initial hero products; a shuffled selection replaces these after hydration. */
 export function heroProducts(products: Product[]): Product[] {
@@ -126,7 +126,7 @@ export type HeroSlide =
   | { kind: "logo"; key: string }
   | { kind: "product"; key: string; product: Product };
 
-/** Logo first, then another logo before each new group of five products. */
+/** Logo first, then another logo before each new group of four products. */
 export function heroSlides(products: Product[]): HeroSlide[] {
   const slides: HeroSlide[] = [{ kind: "logo", key: "logo-start" }];
   products.slice(0, HERO_PRODUCT_LIMIT).forEach((product, index) => {

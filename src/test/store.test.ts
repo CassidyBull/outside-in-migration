@@ -24,11 +24,11 @@ describe("store rules", () => {
     expect(selected.every((x) => x.image)).toBe(true);
     expect(heroProducts(many)).toHaveLength(10);
   });
-  it("places the logo first and after every five hero products", () => {
+  it("places the logo first and after every four hero products", () => {
     const ten = Array.from({ length: 10 }, (_, i) => p(String(i + 1)));
     const slides = heroSlides(ten);
-    expect(slides).toHaveLength(12);
-    expect(slides.map((slide, index) => slide.kind === "logo" ? index : -1).filter((index) => index >= 0)).toEqual([0, 6]);
+    expect(slides).toHaveLength(13);
+    expect(slides.map((slide, index) => slide.kind === "logo" ? index : -1).filter((index) => index >= 0)).toEqual([0, 5, 10]);
     expect(slides.filter((slide) => slide.kind === "product")).toHaveLength(10);
   });
   it("WhatsApp order message ends with exactly one product link", () => {
