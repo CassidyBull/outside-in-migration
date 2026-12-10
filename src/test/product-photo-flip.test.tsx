@@ -1,6 +1,17 @@
+import type { ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProductPhotoFlip } from "@/components/store/ProductPhotoFlip";
+import { ProductCard } from "@/components/store/ProductCard";
+import type { Product } from "@/lib/store";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: ReactNode }) => <a href="/product/desk">{children}</a>,
+}));
+
+vi.mock("@/lib/cart", () => ({
+  useCart: () => ({ add: vi.fn() }),
+}));
 
 const product = {
   name: "Desk",
@@ -43,5 +54,21 @@ describe("product photo flipping", () => {
     render(<ProductPhotoFlip product={{ ...product, images: ["/desk-one.jpg", "/desk-one.jpg"] }} />);
     act(() => { vi.advanceTimersByTime(5000); });
     expect(screen.getByRole("img")).toHaveAttribute("src", "/desk-one.jpg");
+  });
+
+  it("keeps product cards static unless catalogue photo flipping is enabled", () => {
+    const fullProduct: Product = {
+      ...product,
+      id: "desk",
+      category: "Desks",
+      price: 1000,
+      stockQuantity: 5,
+      description: "",
+      featured: false,
+    };
+    const { rerender } = render(<ProductCard product={fullProduct} />);
+    expect(screen.queryByRole("group", { name: "Desk photos" })).not.toBeInTheDocument();
+    rerender(<ProductCard product={fullProduct} flipPhotos />);
+    expect(screen.getByRole("group", { name: "Desk photos" })).toBeInTheDocument();
   });
 });

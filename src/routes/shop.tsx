@@ -75,7 +75,7 @@ function Shop() {
       </div>
       {filtered.length ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
+          {filtered.map((p) => <ProductCard key={p.id} product={p} flipPhotos />)}
         </div>
       ) : (
         <div className="border border-dashed border-sand-strong py-20 text-center">

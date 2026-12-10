@@ -8,14 +8,14 @@ export function stockTone(q: number) {
   return q === 0 ? "text-destructive" : q <= 5 ? "text-bronze" : "text-clay";
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, flipPhotos = false }: { product: Product; flipPhotos?: boolean }) {
   const { add } = useCart();
   return (
     <article className="group overflow-hidden border border-sand bg-white">
       <Link to="/product/$id" params={{ id: product.id }} className="block">
         <div className="relative h-56 overflow-hidden bg-sand/50">
           {product.image ? (
-            <ProductPhotoFlip product={product} />
+            flipPhotos ? <ProductPhotoFlip product={product} /> : <img src={product.image} alt={`${product.name} Nairobi - Scott Furniture`} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           ) : (
             <PhotoPlaceholder />
           )}
