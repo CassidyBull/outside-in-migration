@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, ShieldCheck, Truck } from "lucide-react";
 import { HELP_EMAIL, heroProducts, money, type Product } from "@/lib/store";
 import { FlipLogo } from "./brand";
+import { Button } from "@/components/ui/button";
 
 function LogoSlide() {
   return (
@@ -21,11 +22,11 @@ function ProductSlide({ p, first }: { p: Product; first: boolean }) {
         <img src={p.image} alt={`${p.name} Nairobi - Scott Furniture`} loading={first ? "eager" : "lazy"} className="h-full w-full object-cover" />
       </Link>
       <span className="absolute left-4 top-4 bg-gold px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-espresso">Featured</span>
-      <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-espresso/95 via-espresso/60 to-transparent p-6 pt-20">
-        <div className="flex items-end justify-between gap-4">
+      <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-espresso/95 via-espresso/60 to-transparent px-4 pb-20 pt-20 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[.2em] text-gold">{p.category}</p>
-            <h3 className="mt-1 font-display text-2xl">{p.name}</h3>
+            <h3 className="mt-1 break-words font-display text-xl sm:text-2xl">{p.name}</h3>
             <p className="mt-1 text-sm font-bold text-white">{money(p.price)}</p>
           </div>
           <Link to="/product/$id" params={{ id: p.id }} className="inline-flex shrink-0 items-center gap-2 bg-gold px-4 py-3 text-xs font-bold text-espresso transition hover:bg-gold-hover">Shop Now <ArrowRight size={14} /></Link>
@@ -48,7 +49,7 @@ export function Hero({ products }: { products: Product[] }) {
   }, []);
   useEffect(() => {
     if (hover || stopped || total <= 1) return;
-    const t = setInterval(() => setSlide((s) => (s + 1) % total), 4000);
+    const t = setInterval(() => setSlide((s) => (s + 1) % total), 500);
     return () => clearInterval(t);
   }, [hover, stopped, total]);
 
@@ -73,37 +74,43 @@ export function Hero({ products }: { products: Product[] }) {
           </div>
         </div>
         <div
-          className="relative h-[360px] w-full shadow-2xl sm:h-[470px]"
-          onMouseEnter={() => setHover(true)}
-          onMouseLeave={() => setHover(false)}
+          className="relative h-[360px] w-full touch-pan-y shadow-2xl sm:h-[470px]"
+          role="region"
+          aria-label="Featured furniture slideshow"
+          aria-roledescription="carousel"
+          onPointerEnter={(e) => { if (e.pointerType === "mouse") setHover(true); }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") setHover(false); }}
           onTouchStart={(e) => { touchStart.current = e.changedTouches[0]?.clientX ?? null; }}
           onTouchEnd={(e) => {
             const end = e.changedTouches[0]?.clientX;
             const start = touchStart.current;
+            touchStart.current = null;
             if (start === null || end === undefined || Math.abs(end - start) < 40) return;
             go(end < start ? 1 : -1);
-            touchStart.current = null;
           }}
+          onTouchCancel={() => { touchStart.current = null; }}
         >
           {Array.from({ length: total }, (_, i) => {
             const p = i === 0 ? undefined : slides[i - 1];
             return (
-              <div key={p ? p.id : "logo-slide"} aria-hidden={i !== current} className={`absolute inset-0 transition-opacity duration-700 ${i === current ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+              <div key={p ? p.id : "logo-slide"} aria-hidden={i !== current} inert={i !== current} className={`absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${i === current ? "opacity-100" : "pointer-events-none opacity-0"}`}>
                 {p ? <ProductSlide p={p} first={i === 1} /> : <LogoSlide />}
               </div>
             );
           })}
           {total > 1 && (
             <>
-              <button type="button" aria-label="Previous slide" onClick={() => go(-1)} className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-espresso/70 p-2.5 text-white hover:bg-espresso"><ChevronLeft size={18} /></button>
-              <button type="button" aria-label="Next slide" onClick={() => go(1)} className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-espresso/70 p-2.5 text-white hover:bg-espresso"><ChevronRight size={18} /></button>
-              <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1.5">
+              <Button type="button" variant="ghost" size="icon" aria-label="Previous slide" title="Previous slide" onClick={() => go(-1)} className="absolute left-3 top-1/3 size-11 -translate-y-1/2 rounded-full bg-espresso/70 text-primary-foreground hover:bg-espresso hover:text-primary-foreground sm:top-1/2"><ChevronLeft size={18} /></Button>
+              <Button type="button" variant="ghost" size="icon" aria-label="Next slide" title="Next slide" onClick={() => go(1)} className="absolute right-3 top-1/3 size-11 -translate-y-1/2 rounded-full bg-espresso/70 text-primary-foreground hover:bg-espresso hover:text-primary-foreground sm:top-1/2"><ChevronRight size={18} /></Button>
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1">
                 {Array.from({ length: total }, (_, i) => (
-                  <button key={i} type="button" aria-label={`Go to slide ${i + 1}`} onClick={() => setSlide(i)} className={`h-2 rounded-full transition-all ${i === current ? "w-6 bg-gold" : "w-2 bg-clay/70 hover:bg-gold"}`} />
+                  <Button key={i} type="button" variant="ghost" size="icon" aria-label={`Go to slide ${i + 1}`} aria-current={i === current ? "true" : undefined} title={`Go to slide ${i + 1}`} onClick={() => setSlide(i)} className="size-7 rounded-full p-0 hover:bg-espresso/20">
+                    <span className={`h-2 rounded-full transition-all motion-reduce:transition-none ${i === current ? "w-6 bg-gold" : "w-2 bg-clay/70"}`} />
+                  </Button>
                 ))}
-                <button type="button" onClick={() => setStopped(!stopped)} aria-label={stopped ? "Play slideshow" : "Pause slideshow"} className="ml-2 rounded-full bg-espresso/70 p-1.5 text-white">
+                <Button type="button" variant="ghost" size="icon" onClick={() => setStopped(!stopped)} aria-label={stopped ? "Play slideshow" : "Pause slideshow"} title={stopped ? "Play slideshow" : "Pause slideshow"} className="ml-1 size-11 rounded-full bg-espresso/70 text-primary-foreground hover:bg-espresso hover:text-primary-foreground">
                   {stopped ? <Play size={12} /> : <Pause size={12} />}
-                </button>
+                </Button>
               </div>
             </>
           )}

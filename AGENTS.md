@@ -53,3 +53,4 @@ Common findings:
 - Admin access is the `admin` row in `user_roles`, granted from `invitations` by the sign-in hook in `src/integrations/auth/auth.server.ts`; RLS enforces it on every write.
 - The catalog loads through route loaders + React Query (SSR), seeded on the client from localStorage `scott_products_cache` (`initialData` in `src/lib/products.ts`) so repeat visits render instantly and refresh in the background.
 - Brand colours are tokens in `src/styles.css` (espresso, walnut, cream, gold, sand, clay, bronze, latte); no hard-coded hex in components.
+- Homepage slideshow pauses on mouse hover only, not touch-generated hover, so phone interactions do not stop autoplay; preserve reduced-motion and manual pause controls.
