@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { money, stockLabel, type Product } from "@/lib/store";
 import { useCart } from "@/lib/cart";
 import { PhotoPlaceholder } from "./brand";
+import { ProductPhotoFlip } from "./ProductPhotoFlip";
 
 export function stockTone(q: number) {
   return q === 0 ? "text-destructive" : q <= 5 ? "text-bronze" : "text-clay";
@@ -14,7 +15,7 @@ export function ProductCard({ product }: { product: Product }) {
       <Link to="/product/$id" params={{ id: product.id }} className="block">
         <div className="relative h-56 overflow-hidden bg-sand/50">
           {product.image ? (
-            <img src={product.image} alt={`${product.name} Nairobi - Scott Furniture`} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <ProductPhotoFlip product={product} />
           ) : (
             <PhotoPlaceholder />
           )}
