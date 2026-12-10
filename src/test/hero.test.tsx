@@ -20,16 +20,16 @@ afterEach(() => {
 });
 
 describe("homepage slideshow", () => {
-  it("advances every 0.5 seconds and loops back to the logo", () => {
+  it("advances every 0.9 seconds and loops back to the logo", () => {
     vi.useFakeTimers();
     render(<Hero products={products} />);
     const first = screen.getByRole("button", { name: "Go to slide 1" });
     const second = screen.getByRole("button", { name: "Go to slide 2" });
-    act(() => { vi.advanceTimersByTime(499); });
+    act(() => { vi.advanceTimersByTime(899); });
     expect(first).toHaveAttribute("aria-current", "true");
     act(() => { vi.advanceTimersByTime(1); });
     expect(second).toHaveAttribute("aria-current", "true");
-    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { vi.advanceTimersByTime(900); });
     expect(first).toHaveAttribute("aria-current", "true");
   });
 
@@ -41,18 +41,18 @@ describe("homepage slideshow", () => {
     fireEvent.touchStart(region, { changedTouches: [{ clientX: 250 }] });
     fireEvent.touchEnd(region, { changedTouches: [{ clientX: 100 }] });
     expect(screen.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-current", "true");
-    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { vi.advanceTimersByTime(900); });
     expect(screen.getByRole("button", { name: "Go to slide 1" })).toHaveAttribute("aria-current", "true");
   });
 
-  it("keeps a slide still when paused and resumes at 0.5 seconds", () => {
+  it("keeps a slide still when paused and resumes at 0.9 seconds", () => {
     vi.useFakeTimers();
     render(<Hero products={products} />);
     fireEvent.click(screen.getByRole("button", { name: "Pause slideshow" }));
     act(() => { vi.advanceTimersByTime(1500); });
     expect(screen.getByRole("button", { name: "Go to slide 1" })).toHaveAttribute("aria-current", "true");
     fireEvent.click(screen.getByRole("button", { name: "Play slideshow" }));
-    act(() => { vi.advanceTimersByTime(500); });
+    act(() => { vi.advanceTimersByTime(900); });
     expect(screen.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-current", "true");
   });
 });

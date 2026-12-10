@@ -99,11 +99,43 @@ export function orderWhatsAppMessage(
   ].join("\n");
 }
 
-/** Hero shows featured products with photos, else the latest 5 with photos. */
+export const HERO_PRODUCT_LIMIT = 10;
+export const HERO_LOGO_INTERVAL = 5;
+
+/** Initial hero products; a shuffled selection replaces these after hydration. */
 export function heroProducts(products: Product[]): Product[] {
-  const withImage = products.filter((p) => p.image);
-  const featured = withImage.filter((p) => p.featured);
-  return (featured.length ? featured : withImage.slice(-5)).slice(0, 5);
+  return products.filter((p) => p.image).slice(0, HERO_PRODUCT_LIMIT);
+}
+
+/** Pick up to ten photo-bearing products in a fresh random order. */
+export function randomHeroProducts(products: Product[], random: () => number = Math.random): Product[] {
+  const shuffled = products.filter((p) => p.image);
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    const current = shuffled[i];
+    const chosen = shuffled[j];
+    if (current && chosen) {
+      shuffled[i] = chosen;
+      shuffled[j] = current;
+    }
+  }
+  return shuffled.slice(0, HERO_PRODUCT_LIMIT);
+}
+
+export type HeroSlide =
+  | { kind: "logo"; key: string }
+  | { kind: "product"; key: string; product: Product };
+
+/** Logo first, then another logo before each new group of five products. */
+export function heroSlides(products: Product[]): HeroSlide[] {
+  const slides: HeroSlide[] = [{ kind: "logo", key: "logo-start" }];
+  products.slice(0, HERO_PRODUCT_LIMIT).forEach((product, index) => {
+    if (index > 0 && index % HERO_LOGO_INTERVAL === 0) {
+      slides.push({ kind: "logo", key: `logo-${index}` });
+    }
+    slides.push({ kind: "product", key: product.id, product });
+  });
+  return slides;
 }
 
 export type SortKey = "featured" | "low" | "high";

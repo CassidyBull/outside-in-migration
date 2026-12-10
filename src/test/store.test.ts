@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heroProducts, money, productWhatsAppMessage, stockLabel, type Product } from "@/lib/store";
+import { heroProducts, heroSlides, money, productWhatsAppMessage, randomHeroProducts, stockLabel, type Product } from "@/lib/store";
 
 const p = (id: string, extra: Partial<Product> = {}): Product => ({
   id, name: id, category: "Desks", price: 1000, images: ["/x.jpg"], image: "/x.jpg", stockQuantity: 10, description: "", featured: false, ...extra,
@@ -15,11 +15,21 @@ describe("store rules", () => {
     expect(stockLabel(3)).toBe("Only 3 Left");
     expect(stockLabel(6)).toBe("In Stock");
   });
-  it("hero prefers featured products, else the latest five with photos", () => {
-    const list = [p("a"), p("b", { featured: true }), p("c", { image: "" })];
-    expect(heroProducts(list).map((x) => x.id)).toEqual(["b"]);
-    const many = ["1", "2", "3", "4", "5", "6"].map((id) => p(id));
-    expect(heroProducts(many).map((x) => x.id)).toEqual(["2", "3", "4", "5", "6"]);
+  it("selects ten random products with photos for the hero", () => {
+    const many = Array.from({ length: 14 }, (_, i) => p(String(i + 1)));
+    many.push(p("no-photo", { image: "" }));
+    const selected = randomHeroProducts(many, () => 0.5);
+    expect(selected).toHaveLength(10);
+    expect(new Set(selected.map((x) => x.id)).size).toBe(10);
+    expect(selected.every((x) => x.image)).toBe(true);
+    expect(heroProducts(many)).toHaveLength(10);
+  });
+  it("places the logo first and after every five hero products", () => {
+    const ten = Array.from({ length: 10 }, (_, i) => p(String(i + 1)));
+    const slides = heroSlides(ten);
+    expect(slides).toHaveLength(12);
+    expect(slides.map((slide, index) => slide.kind === "logo" ? index : -1).filter((index) => index >= 0)).toEqual([0, 6]);
+    expect(slides.filter((slide) => slide.kind === "product")).toHaveLength(10);
   });
   it("WhatsApp order message ends with exactly one product link", () => {
     const msg = productWhatsAppMessage({ id: "abc", name: "Desk", price: 25000 });

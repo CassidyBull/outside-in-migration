@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, ShieldCheck, Truck } from "lucide-react";
-import { HELP_EMAIL, heroProducts, money, type Product } from "@/lib/store";
+import { HELP_EMAIL, heroProducts, heroSlides, money, randomHeroProducts, type Product } from "@/lib/store";
 import { FlipLogo } from "./brand";
 import { Button } from "@/components/ui/button";
 
@@ -37,8 +37,9 @@ function ProductSlide({ p, first }: { p: Product; first: boolean }) {
 }
 
 export function Hero({ products }: { products: Product[] }) {
-  const slides = useMemo(() => heroProducts(products), [products]);
-  const total = slides.length + 1;
+  const [slideProducts, setSlideProducts] = useState(() => heroProducts(products));
+  const slides = useMemo(() => heroSlides(slideProducts), [slideProducts]);
+  const total = slides.length;
   const [slide, setSlide] = useState(0);
   const [hover, setHover] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -48,8 +49,11 @@ export function Hero({ products }: { products: Product[] }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStopped(true);
   }, []);
   useEffect(() => {
+    setSlideProducts(randomHeroProducts(products));
+  }, [products]);
+  useEffect(() => {
     if (hover || stopped || total <= 1) return;
-    const t = setInterval(() => setSlide((s) => (s + 1) % total), 500);
+    const t = setInterval(() => setSlide((s) => (s + 1) % total), 900);
     return () => clearInterval(t);
   }, [hover, stopped, total]);
 
@@ -90,14 +94,16 @@ export function Hero({ products }: { products: Product[] }) {
           }}
           onTouchCancel={() => { touchStart.current = null; }}
         >
-          {Array.from({ length: total }, (_, i) => {
-            const p = i === 0 ? undefined : slides[i - 1];
-            return (
-              <div key={p ? p.id : "logo-slide"} aria-hidden={i !== current} inert={i !== current} className={`absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${i === current ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-                {p ? <ProductSlide p={p} first={i === 1} /> : <LogoSlide />}
-              </div>
-            );
-          })}
+          {slides.map((item, i) => (
+            <div
+              key={item.key}
+              aria-hidden={i !== current}
+              inert={i !== current}
+              className={`absolute inset-0 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${i === current ? "scale-100 opacity-100" : "pointer-events-none scale-105 opacity-0"}`}
+            >
+              {item.kind === "product" ? <ProductSlide p={item.product} first={i === 1} /> : <LogoSlide />}
+            </div>
+          ))}
           {total > 1 && (
             <>
               <Button type="button" variant="ghost" size="icon" aria-label="Previous slide" title="Previous slide" onClick={() => go(-1)} className="absolute left-3 top-1/3 size-11 -translate-y-1/2 rounded-full bg-espresso/70 text-primary-foreground hover:bg-espresso hover:text-primary-foreground sm:top-1/2"><ChevronLeft size={18} /></Button>
