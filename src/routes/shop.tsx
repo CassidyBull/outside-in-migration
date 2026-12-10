@@ -5,6 +5,7 @@ import { z } from "zod";
 import { productsQuery } from "@/lib/products";
 import { categories, filterProducts, type SortKey } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
+import { CatalogLoader } from "@/components/store/brand";
 import { ProductCard } from "@/components/store/ProductCard";
 
 const searchSchema = z.object({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/shop")({
   validateSearch: searchSchema,
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
   head: () => pageHead("Shop Office & Home Furniture in Nairobi | Scott Furniture", "Browse desks, chairs, workstations, cabinets, sofas and dining sets with KES prices and delivery across Kenya.", "/shop"),
+  pendingComponent: CatalogLoader,
   component: Shop,
 });
 

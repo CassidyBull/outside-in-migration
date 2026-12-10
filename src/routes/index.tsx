@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, ClipboardList, Truck } from "lucide-react";
 import { productsQuery, siteContentQuery } from "@/lib/products";
 import { categories, DIRECTOR_EMAIL, HELP_EMAIL, WHATSAPP_NUMBER } from "@/lib/store";
 import { pageHead } from "@/lib/seo";
+import { CatalogLoader } from "@/components/store/brand";
 import { Hero } from "@/components/store/Hero";
 import { ProductCard } from "@/components/store/ProductCard";
 
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/")({
       `Buy Office Furniture in Nairobi at Scott Furniture Enterprises, KenAfric Business Park, Ruaraka. Executive Desks from KES 25,000, Ergonomic Chairs, Workstations, Boardroom Tables, Recliners. Delivery in Nairobi. WhatsApp +${WHATSAPP_NUMBER}`,
       "/",
     ),
+  pendingComponent: CatalogLoader,
   component: Index,
 });
 

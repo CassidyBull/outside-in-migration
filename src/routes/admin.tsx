@@ -4,7 +4,7 @@ import { z } from "zod";
 import { lovable } from "@/integrations/lovable-client";
 import { supabase } from "@/integrations/supabase/client";
 import { productsQuery, siteContentQuery } from "@/lib/products";
-import { Logo } from "@/components/store/brand";
+import { FlipLogo, Logo } from "@/components/store/brand";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 
 export const Route = createFileRoute("/admin")({
@@ -64,7 +64,7 @@ function AdminPage() {
     );
   }
 
-  if (role.isPending) return <Card><p className="logo-pulse mt-10 text-sm text-clay">Checking access…</p></Card>;
+  if (role.isPending) return <Card><div className="mt-10 flex items-center gap-3 text-sm text-clay"><FlipLogo className="h-10 w-10 rounded-full border border-gold" />Checking access…</div></Card>;
 
   if (!role.data) {
     return (

@@ -51,3 +51,12 @@ export function PhotoPlaceholder({ small = false }: { small?: boolean }) {
     </div>
   );
 }
+
+/** Shown only while the very first catalog load runs with no saved products. */
+export function CatalogLoader() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Loading furniture">
+      <FlipLogo className="h-20 w-20 rounded-full border-2 border-gold" />
+    </div>
+  );
+}
