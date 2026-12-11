@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { z } from "zod";
-import { lovable } from "@/integrations/lovable-client";
 import { supabase } from "@/integrations/supabase/client";
 import { productsQuery, siteContentQuery } from "@/lib/products";
 import { FlipLogo, Logo } from "@/components/store/brand";
@@ -26,7 +26,18 @@ function Card({ children }: { children: React.ReactNode }) {
 function AdminPage() {
   const router = useRouter();
   const search = Route.useSearch();
-  const { data: session } = lovable.auth.useSession();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
+  const [signInError, setSignInError] = useState("");
+
+  const { data: session, isLoading: sessionLoading } = useQuery({
+    queryKey: ["admin_session"],
+    queryFn: async () => {
+      const { data } = await supabase.auth.getSession();
+      return data.session;
+    },
+  });
   const userId = session?.user.id;
   const role = useQuery({
     queryKey: ["is_admin", userId],
@@ -38,28 +49,63 @@ function AdminPage() {
     },
   });
 
-  const signOut = async () => {
-    const res = await lovable.auth.signOut({ callbackURL: "/" });
-    if (!res.error) await router.invalidate();
+  const signIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSigningIn(true);
+    setSignInError("");
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setSigningIn(false);
+    if (error) {
+      setSignInError(error.message);
+      return;
+    }
+    await router.invalidate();
   };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    await router.invalidate();
+  };
+
+  if (sessionLoading) {
+    return (
+      <Card>
+        <div className="mt-10 flex items-center gap-3 text-sm text-clay"><FlipLogo className="h-10 w-10 rounded-full border border-gold" />Loading…</div>
+      </Card>
+    );
+  }
 
   if (!session) {
     return (
       <Card>
         <h1 className="mt-10 font-display text-3xl">Admin dashboard</h1>
         <p className="mt-2 text-sm text-clay">Sign in with the director's email to manage your Scott Furniture store.</p>
-        {search.error && <p className="mt-4 text-sm text-destructive">Sign-in did not complete.{search.error_description ? ` ${search.error_description}` : ""}</p>}
-        <button
-          type="button"
-          onClick={() => {
-            void lovable.auth.signIn({ callbackURL: "/admin", errorCallbackURL: "/admin", locale: "en" }).then(async (res) => {
-              if (!res.error) await router.invalidate();
-            });
-          }}
-          className="mt-8 w-full bg-walnut py-4 text-sm font-bold text-white"
-        >
-          Sign in
-        </button>
+        {(signInError || search.error) && <p className="mt-4 text-sm text-destructive">{signInError || `Sign-in did not complete.${search.error_description ? ` ${search.error_description}` : ""}`}</p>}
+        <form onSubmit={(e) => void signIn(e)} className="mt-8 space-y-4">
+          <input
+            type="email"
+            required
+            placeholder="Email"
+            aria-label="Email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full border border-sand-strong bg-white px-4 py-3 text-sm outline-hidden focus:border-bronze"
+          />
+          <input
+            type="password"
+            required
+            placeholder="Password"
+            aria-label="Password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full border border-sand-strong bg-white px-4 py-3 text-sm outline-hidden focus:border-bronze"
+          />
+          <button disabled={signingIn} type="submit" className="w-full bg-walnut py-4 text-sm font-bold text-white disabled:opacity-60">
+            {signingIn ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
       </Card>
     );
   }
@@ -70,10 +116,9 @@ function AdminPage() {
     return (
       <Card>
         <h1 className="mt-10 font-display text-3xl">No admin access</h1>
-        <p className="mt-2 text-sm text-clay">You're signed in as {session.user.email ?? session.user.name ?? "this account"}, which isn't a store admin.</p>
+        <p className="mt-2 text-sm text-clay">You're signed in as {session.user.email ?? "this account"}, which isn't a store admin.</p>
         <div className="mt-8 flex gap-3">
           <button type="button" onClick={() => void signOut()} className="flex-1 bg-walnut py-3 text-sm font-bold text-white">Sign out</button>
-          <button type="button" onClick={() => void lovable.auth.openAccount({ locale: "en" })} className="flex-1 border border-sand-strong py-3 text-sm font-bold">Manage account</button>
         </div>
       </Card>
     );

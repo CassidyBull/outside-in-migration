@@ -1,6 +1,5 @@
 export const categories = [
-  "Desks", "Chairs", "Cabinets", "Workstations", "Benches",
-  "Sofas", "Bedroom", "Dining", "Tables", "Lounge",
+  "Sofas", "Beds", "Dining", "Wardrobes", "Office", "Tables", "TV Stands",
 ] as const;
 export type Category = (typeof categories)[number];
 
@@ -43,11 +42,14 @@ export const SOCIAL = {
   tiktok: "https://www.tiktok.com/@scottenterprise7",
 };
 
+const SUPABASE_URL = (import.meta.env['VITE_SUPABASE_URL'] || process.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'] || '').replace(/\/+$/, '');
+
 /** Stored image values are bucket paths; older rows may hold full URLs. */
 export function imageUrl(value: string): string {
   if (!value) return "";
-  if (/^(https?:|data:|\/)/.test(value)) return value;
-  return `/api/public/images/${value}`;
+  if (/^(https?:|data:)/.test(value)) return value;
+  if (value.startsWith("/")) return value;
+  return `${SUPABASE_URL}/storage/v1/object/public/product-images/${value}`;
 }
 
 export function rowToProduct(row: ProductRow): Product {
@@ -150,6 +152,6 @@ export function filterProducts(products: Product[], q: string, category: string,
 
 /** Inverse of imageUrl: the value to store for a displayed image. */
 export function imagePath(url: string): string {
-  const prefix = "/api/public/images/";
+  const prefix = `${SUPABASE_URL}/storage/v1/object/public/product-images/`;
   return url.startsWith(prefix) ? url.slice(prefix.length) : url;
 }

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { categories, imagePath, type Product } from "@/lib/store";
+import { categories, imagePath, imageUrl, type Product } from "@/lib/store";
 
 const SLOTS = ["Main", "Front", "Side Angle", "Detail", "In Room"];
 const field = "w-full border border-sand-strong bg-white px-4 py-3 outline-hidden focus:border-bronze";
@@ -12,7 +12,7 @@ export function ProductEditor({ product, onClose, onSaved }: { product: Product 
   const [draft, setDraft] = useState<Draft>({
     name: product?.name ?? "",
     price: product?.price === null || product === null ? "" : String(product.price),
-    category: product?.category ?? "Desks",
+    category: product?.category ?? "Office",
     stock: String(product?.stockQuantity ?? 10),
     featured: product?.featured ?? false,
     description: product?.description ?? "",
@@ -33,7 +33,7 @@ export function ProductEditor({ product, onClose, onSaved }: { product: Product 
       setToast(`Photo upload failed: ${error.message}`);
       return;
     }
-    setImages((cur) => cur.map((img, i) => (i === index ? `/api/public/images/${path}` : img)));
+    setImages((cur) => cur.map((img, i) => (i === index ? imageUrl(path) : img)));
   };
 
   const save = async (e: FormEvent) => {
