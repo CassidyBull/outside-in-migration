@@ -18,23 +18,8 @@ export function ProductEditor({ product, onClose, onSaved }: { product: Product 
     description: product?.description ?? "",
   });
   const [images, setImages] = useState<string[]>(() => SLOTS.map((_, i) => product?.images[i] ?? ""));
-  const [uploading, setUploading] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
-
-  const upload = async (index: number, file: File | undefined) => {
-    if (!file) return;
-    setUploading(index);
-    const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-    const path = `catalog/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type });
-    setUploading(null);
-    if (error) {
-      setToast(`Photo upload failed: ${error.message}`);
-      return;
-    }
-    setImages((cur) => cur.map((img, i) => (i === index ? imageUrl(path) : img)));
-  };
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -78,18 +63,22 @@ export function ProductEditor({ product, onClose, onSaved }: { product: Product 
           <label className="flex items-center gap-3 self-end border border-sand-strong bg-white px-4 py-3"><input type="checkbox" checked={draft.featured} onChange={(e) => setDraft({ ...draft, featured: e.target.checked })} className="h-4 w-4 accent-walnut" /><span className="text-xs font-bold uppercase tracking-wider">Feature on homepage</span></label>
           <label className="sm:col-span-2"><span className="mb-2 block text-xs font-bold uppercase tracking-wider">Description</span><textarea required rows={4} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} className={`resize-none ${field}`} /></label>
           <div className="sm:col-span-2">
-            <span className="mb-3 block text-xs font-bold uppercase tracking-wider">Product Photos</span>
+            <span className="mb-1 block text-xs font-bold uppercase tracking-wider">Product Photos</span>
+            <p className="mb-3 text-xs leading-5 text-clay">Upload the photo to your Cloudflare R2 bucket first, then paste its filename here (for example: chair-red.jpg). Full image links also work.</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
               {SLOTS.map((label, i) => (
                 <div key={label} className="border border-sand-strong bg-white p-2">
                   <div className="mb-2 flex h-24 items-center justify-center overflow-hidden bg-sand/50">
-                    {images[i] ? <img src={images[i]} alt={`${label} preview`} className="h-full w-full object-cover" /> : <span className="text-center text-xs text-clay">{uploading === i ? "Uploading..." : "No photo"}</span>}
+                    {images[i] ? <img src={imageUrl(images[i])} alt={`${label} preview`} className="h-full w-full object-cover" /> : <span className="text-center text-xs text-clay">No photo</span>}
                   </div>
                   <p className="mb-2 text-[10px] font-bold uppercase tracking-wider">{label}</p>
-                  <div className="flex gap-1">
-                    <label className="flex-1 cursor-pointer border border-sand-strong px-2 py-1.5 text-center text-[10px] font-bold">{images[i] ? "Change" : "Upload"}<input type="file" accept="image/*" onChange={(e) => void upload(i, e.target.files?.[0])} className="hidden" /></label>
-                    <button type="button" onClick={() => setImages((cur) => cur.map((img, j) => (j === i ? "" : img)))} className="border border-sand-strong px-2 py-1.5 text-[10px] font-bold">Remove</button>
-                  </div>
+                  <input
+                    value={images[i]}
+                    onChange={(e) => setImages((cur) => cur.map((img, j) => (j === i ? e.target.value.trim() : img)))}
+                    placeholder="photo.jpg"
+                    aria-label={`${label} image filename`}
+                    className="w-full border border-sand-strong px-2 py-1.5 text-xs outline-hidden focus:border-bronze"
+                  />
                 </div>
               ))}
             </div>
@@ -99,7 +88,7 @@ export function ProductEditor({ product, onClose, onSaved }: { product: Product 
           <p className="text-sm font-semibold text-destructive">{toast}</p>
           <div className="flex justify-end gap-3">
             <button type="button" onClick={onClose} disabled={saving} className="border border-sand-strong px-5 py-3 text-sm font-bold disabled:opacity-50">Cancel</button>
-            <button disabled={saving || uploading !== null} className="bg-walnut px-6 py-3 text-sm font-bold text-white disabled:opacity-60">{saving ? "Saving..." : "Save Product"}</button>
+            <button disabled={saving} className="bg-walnut px-6 py-3 text-sm font-bold text-white disabled:opacity-60">{saving ? "Saving..." : "Save Product"}</button>
           </div>
         </div>
       </form>

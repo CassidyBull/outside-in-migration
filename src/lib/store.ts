@@ -42,14 +42,17 @@ export const SOCIAL = {
   tiktok: "https://www.tiktok.com/@scottenterprise7",
 };
 
-const SUPABASE_URL = (import.meta.env['VITE_SUPABASE_URL'] || process.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'] || '').replace(/\/+$/, '');
+const R2_PUBLIC_URL = (import.meta.env['VITE_R2_PUBLIC_URL'] || process.env['VITE_R2_PUBLIC_URL'] || '').replace(/\/+$/, '');
 
-/** Stored image values are bucket paths; older rows may hold full URLs. */
+/**
+ * Stored values are R2 filenames ("photo.jpg") or full URLs on older rows.
+ * Data URIs (embedded photos from the old database) pass through untouched.
+ */
 export function imageUrl(value: string): string {
   if (!value) return "";
   if (/^(https?:|data:)/.test(value)) return value;
   if (value.startsWith("/")) return value;
-  return `${SUPABASE_URL}/storage/v1/object/public/product-images/${value}`;
+  return `${R2_PUBLIC_URL}/${value}`;
 }
 
 export function rowToProduct(row: ProductRow): Product {
@@ -152,6 +155,6 @@ export function filterProducts(products: Product[], q: string, category: string,
 
 /** Inverse of imageUrl: the value to store for a displayed image. */
 export function imagePath(url: string): string {
-  const prefix = `${SUPABASE_URL}/storage/v1/object/public/product-images/`;
+  const prefix = `${R2_PUBLIC_URL}/`;
   return url.startsWith(prefix) ? url.slice(prefix.length) : url;
 }
